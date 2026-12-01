@@ -9,8 +9,10 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENT = "ca-pub-4004723948464629"
 ADS_LINE = "google.com, pub-4004723948464629, DIRECT, f08c47fec0942fa0"
 PAGES = sorted(p.name for p in ROOT.glob("*.html"))
-# Pages built from the WebPlus layout carry the shared footer; buddha.html is a plain page.
-FOOTER_PAGES = [p for p in PAGES if p != "buddha.html"]
+# Pages built from the WebPlus layout use the fixed 1000px viewport. Modern pages
+# use the responsive site.css layout; contact.html is only a legacy redirect.
+LEGACY_PAGES = [p for p in ("index.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html") if p in PAGES]
+FOOTER_PAGES = LEGACY_PAGES + [p for p in ("guides.html", "about.html", "terms.html", "disclaimer.html") if p in PAGES]
 
 
 def read(name):
@@ -22,13 +24,13 @@ def test_privacy_page_exists():
 
 
 @pytest.mark.parametrize("page", PAGES)
-def test_adsense_meta_and_script(page):
+def test_adsense_loader_is_not_served_before_approval(page):
     html = read(page)
-    assert f'<meta name="google-adsense-account" content="{CLIENT}">' in html
-    assert f"adsbygoogle.js?client={CLIENT}" in html
+    assert "adsbygoogle.js" not in html
+    assert "google-adsense-account" not in html
 
 
-@pytest.mark.parametrize("page", FOOTER_PAGES)
+@pytest.mark.parametrize("page", LEGACY_PAGES)
 def test_viewport_fits_fixed_layout(page):
     # WebPlus pages are absolutely positioned at 1000px: let phones zoom to fit.
     assert '<meta name="viewport" content="width=1000">' in read(page)
@@ -43,6 +45,31 @@ def test_footer_year_and_privacy_link(page):
     html = read(page)
     assert "&#169; 2026 Sounak Choudhury" in html
     assert 'href="privacy.html"' in html
+
+
+@pytest.mark.parametrize("page", ["index.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html"])
+def test_footer_has_visible_policy_links(page):
+    html = read(page)
+    for link in ("about.html", "terms.html", "disclaimer.html"):
+        assert f'href="{link}"' in html
+    assert "#fff4ec" in html
+
+
+def test_about_and_policy_pages_exist():
+    for page in ("about.html", "terms.html", "disclaimer.html"):
+        assert page in PAGES
+
+
+def test_about_page_has_contact_email_and_identity():
+    html = read("about.html")
+    assert 'mailto:admin@sounaks.com' in html
+    assert "Sounak Choudhury" in html
+
+
+def test_legacy_contact_url_redirects_to_about():
+    html = read("contact.html")
+    assert 'url=about.html' in html
+    assert 'rel="canonical"' not in html or "about.html" in html
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -60,9 +87,9 @@ def test_robots_allows_crawlers():
     assert "User-agent: *" in lines
 
 
-def test_privacy_covers_ads_and_facebook():
+def test_privacy_covers_current_services():
     html = read("privacy.html")
-    for phrase in ("Google AdSense", "Facebook", "policies.google.com/technologies/partner-sites"):
+    for phrase in ("No advertising is currently displayed", "Facebook", "GitHub Privacy Statement"):
         assert phrase in html
 
 
@@ -157,7 +184,7 @@ def test_index_indiangold_news_links_indiangold_page():
 
 
 def test_contact_email():
-    assert 'href="mailto:admin@sounaks.com"' in read("contact.html")
+    assert 'href="mailto:admin@sounaks.com"' in read("about.html")
     for page in PAGES:
         assert "hotmail" not in read(page), page
 

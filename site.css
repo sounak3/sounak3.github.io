@@ -19,6 +19,6 @@ h2 { margin-top:0; font-size:1.45rem; }
 .card { padding:26px; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 22px rgba(94,52,32,.06); }
 .card p { color:var(--muted); }
 .section-block { max-width:800px; margin-top:52px; padding-top:32px; border-top:1px solid var(--line); }
-.site-footer { padding:22px 0; background:#3d2921; color:#f8eee7; font-size:.9rem; }
-.site-footer a { color:#ffd7bd; }
+.site-footer { padding:22px 0; background:#3d2921; color:#fff4ec; font-size:.9rem; }
+.site-footer a { color:#fff4ec; text-decoration:underline; }
 @media (max-width:760px) { .header-inner { align-items:flex-start; flex-direction:column; } nav { justify-content:flex-start; } .content { padding-top:42px; } .guide-grid { grid-template-columns:1fr; } }
