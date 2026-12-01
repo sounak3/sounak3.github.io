@@ -21,4 +21,15 @@ h2 { margin-top:0; font-size:1.45rem; }
 .section-block { max-width:800px; margin-top:52px; padding-top:32px; border-top:1px solid var(--line); }
 .site-footer { padding:22px 0; background:#3d2921; color:#fff4ec; font-size:.9rem; }
 .site-footer a { color:#fff4ec; text-decoration:underline; }
+.about-page { background:#ffe5e0; }
+.about-page .site-header { min-height:72px; background:#ffe5e0 url('wpimages/wpf9bda742_06.png') center top / 960px 60px no-repeat; border-bottom:0; }
+.about-page .brand { display:none; }
+.about-page .header-inner { min-height:72px; justify-content:flex-end; padding:12px 0; }
+.about-page nav { gap:0; }
+.about-page nav a { display:block; min-width:120px; height:30px; padding:7px 4px 0; background:url('wpimages/wpc7d047f8_06.png') 0 0 / 120px 120px no-repeat; color:#333; font:12px/15px Arial,sans-serif; text-align:center; text-decoration:none; }
+.about-page nav a:hover, .about-page nav a:focus { background-position:0 -60px; color:#fff; text-decoration:none; }
+.about-page nav a[aria-current="page"] { background-position:0 -30px; }
+.about-page .content { padding-top:48px; }
+.about-page .site-footer { background:#8d0000 url('wpimages/wp0ee6f0b9_06.png') center top / auto 44px repeat-x; color:#fff4ec; }
 @media (max-width:760px) { .header-inner { align-items:flex-start; flex-direction:column; } nav { justify-content:flex-start; } .content { padding-top:42px; } .guide-grid { grid-template-columns:1fr; } }
+@media (max-width:760px) { .about-page .header-inner { align-items:flex-end; } .about-page nav { justify-content:flex-end; flex-wrap:wrap; } .about-page nav a { min-width:108px; } }
