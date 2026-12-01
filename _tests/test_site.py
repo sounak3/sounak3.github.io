@@ -11,7 +11,7 @@ ADS_LINE = "google.com, pub-4004723948464629, DIRECT, f08c47fec0942fa0"
 PAGES = sorted(p.name for p in ROOT.glob("*.html"))
 # Pages built from the WebPlus layout use the fixed 1000px viewport. Modern pages
 # use the responsive site.css layout; contact.html is only a legacy redirect.
-LEGACY_PAGES = [p for p in ("index.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html") if p in PAGES]
+LEGACY_PAGES = [p for p in ("index.html", "indiangold.html", "planethour.html", "deskstop.html") if p in PAGES]
 FOOTER_PAGES = LEGACY_PAGES + [p for p in ("guides.html", "about.html", "terms.html", "disclaimer.html") if p in PAGES]
 
 
