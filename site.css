@@ -40,16 +40,6 @@ h2 { margin-top:0; font-size:1.45rem; }
 .section-block { max-width:800px; margin-top:52px; padding-top:32px; border-top:1px solid var(--line); }
 .site-footer { padding:22px 0; background:#8d0000 url('wpimages/wp0ee6f0b9_06.png') center top / auto 44px repeat-x; color:#fff4ec; font-size:.9rem; }
 .site-footer a { color:#fff4ec; text-decoration:underline; }
-.about-page { background:#ffe5e0; }
-.about-page .site-header { min-height:72px; background:#ffe5e0 url('wpimages/wpf9bda742_06.png') center top / 960px 60px no-repeat; border-bottom:0; }
-.about-page .brand { display:none; }
-.about-page .header-inner { min-height:72px; justify-content:flex-end; padding:12px 0; }
-.about-page nav { gap:0; }
-.about-page nav a { display:block; min-width:120px; height:30px; padding:7px 4px 0; background:url('wpimages/wpc7d047f8_06.png') 0 0 / 120px 120px no-repeat; color:#333; font:12px/15px Arial,sans-serif; text-align:center; text-decoration:none; }
-.about-page nav a:hover, .about-page nav a:focus { background-position:0 -60px; color:#fff; text-decoration:none; }
-.about-page nav a[aria-current="page"] { background-position:0 -30px; }
-.about-page .content { padding-top:48px; }
-.about-page .site-footer { background:#8d0000 url('wpimages/wp0ee6f0b9_06.png') center top / auto 44px repeat-x; color:#fff4ec; }
 .site-header nav a { display:block; min-width:120px; height:30px; padding:7px 4px 0; background:url('wpimages/wpc7d047f8_06.png') 0 0 / 120px 120px no-repeat; color:#333; font:12px/15px Arial,sans-serif; text-align:center; text-decoration:none; }
 .site-header nav a:hover, .site-header nav a:focus { background-position:0 -60px; color:#fff; text-decoration:none; }
 .site-header nav a[aria-current="page"] { background-position:0 -30px; }
@@ -61,11 +51,10 @@ h2 { margin-top:0; font-size:1.45rem; }
 .home-product h2 { margin:0 0 12px; color:#5a2603; }
 .home-product p { color:var(--ink); }
 @media (max-width:760px) { .header-inner { align-items:flex-start; flex-direction:column; } nav { justify-content:flex-start; } .content { padding-top:42px; } .guide-grid { grid-template-columns:1fr; } .product-card { grid-template-columns:1fr; } .product-card img { width:min(100%,240px); max-height:220px; } .home-product { grid-template-columns:1fr; gap:18px; } .home-image { max-width:215px; } .button-link.secondary { margin:10px 0 0; } }
-@media (max-width:760px) { .about-page .header-inner { align-items:flex-end; } .about-page nav { justify-content:flex-end; flex-wrap:wrap; } .about-page nav a { min-width:108px; } }
 
 /* Homepage keeps the original flower artwork and three tag lines while the
    software catalogue remains compact on small screens. */
-.home-hero { min-height:335px; padding:34px 34px 28px; background:#ffe5e0 url('wpimages/wp47a9ed64_05_06.jpg') center top / auto 335px no-repeat; }
+.home-hero { min-height:335px; padding:34px 34px 28px; background:#ffe5e0 url('wpimages/wp47a9ed64_05_06.jpg') center center / cover no-repeat; }
 .home-hero h1 { max-width:none; margin:0; color:#fff; text-shadow:1px 1px 2px #5a2603; font-size:clamp(2rem,5vw,3rem); }
 .home-tags { display:flex; flex-wrap:wrap; align-items:flex-start; gap:28px; margin-top:32px; }
 .home-tag { display:flex; min-height:55px; align-items:center; justify-content:center; color:#fff; font:19px/1.2 Arial,sans-serif; text-shadow:1px 1px 1px #5a2603; background-position:center; background-repeat:no-repeat; background-size:100% 55px; }
