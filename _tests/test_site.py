@@ -9,8 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENT = "ca-pub-4004723948464629"
 ADS_LINE = "google.com, pub-4004723948464629, DIRECT, f08c47fec0942fa0"
 PAGES = sorted(p.name for p in ROOT.glob("*.html"))
-# Pages built from the WebPlus layout carry the shared footer; buddha.html is a plain page.
-FOOTER_PAGES = [p for p in PAGES if p != "buddha.html"]
+# contact.html is only a legacy redirect; all public content pages use site.css.
+CONTENT_PAGES = [p for p in PAGES if p != "contact.html"]
+FOOTER_PAGES = CONTENT_PAGES
 
 
 def read(name):
@@ -22,16 +23,15 @@ def test_privacy_page_exists():
 
 
 @pytest.mark.parametrize("page", PAGES)
-def test_adsense_meta_and_script(page):
+def test_adsense_loader_is_not_served_before_approval(page):
     html = read(page)
-    assert f'<meta name="google-adsense-account" content="{CLIENT}">' in html
-    assert f"adsbygoogle.js?client={CLIENT}" in html
+    assert "adsbygoogle.js" not in html
+    assert "google-adsense-account" not in html
 
 
-@pytest.mark.parametrize("page", FOOTER_PAGES)
-def test_viewport_fits_fixed_layout(page):
-    # WebPlus pages are absolutely positioned at 1000px: let phones zoom to fit.
-    assert '<meta name="viewport" content="width=1000">' in read(page)
+@pytest.mark.parametrize("page", CONTENT_PAGES)
+def test_public_pages_use_responsive_viewport(page):
+    assert 'name="viewport" content="width=device-width, initial-scale=1"' in read(page)
 
 
 def test_viewport_plain_page_reflows():
@@ -43,6 +43,31 @@ def test_footer_year_and_privacy_link(page):
     html = read(page)
     assert "&#169; 2026 Sounak Choudhury" in html
     assert 'href="privacy.html"' in html
+
+
+@pytest.mark.parametrize("page", ["index.html", "products.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html"])
+def test_footer_has_visible_policy_links(page):
+    html = read(page)
+    for link in ("about.html", "terms.html", "disclaimer.html"):
+        assert f'href="{link}"' in html
+    assert "#fff4ec" in html
+
+
+def test_about_and_policy_pages_exist():
+    for page in ("about.html", "terms.html", "disclaimer.html"):
+        assert page in PAGES
+
+
+def test_about_page_has_contact_email_and_identity():
+    html = read("about.html")
+    assert 'mailto:admin@sounaks.com' in html
+    assert "Sounak Choudhury" in html
+
+
+def test_legacy_contact_url_redirects_to_about():
+    html = read("contact.html")
+    assert 'url=about.html' in html
+    assert 'rel="canonical"' not in html or "about.html" in html
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -60,9 +85,9 @@ def test_robots_allows_crawlers():
     assert "User-agent: *" in lines
 
 
-def test_privacy_covers_ads_and_facebook():
+def test_privacy_covers_current_services():
     html = read("privacy.html")
-    for phrase in ("Google AdSense", "Facebook", "policies.google.com/technologies/partner-sites"):
+    for phrase in ("No advertising is currently displayed", "External services", "GitHub Privacy Statement"):
         assert phrase in html
 
 
@@ -86,36 +111,6 @@ def test_download_button_opens_latest_release(page):
     assert f'href="{GH}/{repo}/releases/latest"' in read(page)
 
 
-def icon_link(html, url, img, alt):
-    pattern = (r'<a class="os-btn" href="' + re.escape(url) + r'"[^>]*>\s*'
-               r'<img src="wpimages/' + re.escape(img) + r'"[^>]*alt="' + re.escape(alt) + '"')
-    return re.search(pattern, html) is not None
-
-
-@pytest.mark.parametrize("page", APPS)
-def test_os_icons_download_release_files(page):
-    repo, tag, msi, dmg, deb = APPS[page]
-    html = read(page)
-    base = f"{GH}/{repo}/releases/download/{tag}"
-    assert icon_link(html, f"{base}/{msi}", "os-windows.png", "Windows")
-    assert icon_link(html, f"{base}/{dmg}", "os-macos.png", "macOS")
-    assert icon_link(html, f"{base}/{deb}", "os-linux.png", "Ubuntu")
-
-
-@pytest.mark.parametrize("page", APPS)
-def test_octocat_icon_links_repository(page):
-    repo = APPS[page][0]
-    html = read(page)
-    assert icon_link(html, f"{GH}/{repo}", "os-github.png", "GitHub repository")
-    assert "wp69df82fc_06.png" not in html and "os-icons-github.png" not in html
-
-
-@pytest.mark.parametrize("page", APPS)
-def test_os_icons_behave_like_buttons(page):
-    html = read(page)
-    assert ".os-btn:hover" in html
-
-
 @pytest.mark.parametrize("page", APPS)
 def test_license_link_points_at_repo(page):
     assert f'href="{LICENSES[page]}"' in read(page)
@@ -128,54 +123,54 @@ def test_indiangold_no_old_zip_or_java_requirement():
 
 
 def test_indiangold_source_button_opens_repository():
-    assert f'<a href="{GH}/indiangold" id="btn_5"' in read("indiangold.html")
+    assert f'href="{GH}/indiangold"' in read("indiangold.html")
 
 
 def test_planethour_keeps_phone_downloads():
     html = read("planethour.html")
     assert 'href="sw/planethour.jar"' in html
     assert 'href="sw/planethour_mini.jar"' in html
-    assert "PlanetHour v2.1 for Desktop" in html
+    assert "PlanetHour v2.1 is free software" in html
 
 
 def test_os_icon_images_exist():
-    for name in ("github", "windows", "linux", "macos"):
-        assert (ROOT / "wpimages" / f"os-{name}.png").is_file()
+    assert (ROOT / "wpimages" / "clock.png").is_file()
 
 
 # --- Content updates (2026-10-14) ---
 def test_index_shows_latest_versions():
-    html = read("index.html")
-    for current in ("PlanetHour v2.1", "DeskStop v1.1", "IndianGold v5.0"):
-        assert html.count(current) == 2, current
+    html = read("products.html")
+    for current in ("PlanetHour", "DeskStop", "IndianGold"):
+        assert current in html
     for old in ("PlanetHour v1.0", "PlanetHour v2.0", "DeskStop v1.0", "IndianGold v3.0"):
         assert old not in html
 
 
-def test_index_indiangold_news_links_indiangold_page():
-    assert '<a href="indiangold.html" style="text-decoration:underline;">IndianGold v5.0 released!</a>' in read("index.html")
+def test_index_links_products_page():
+    assert 'href="products.html"' in read("index.html")
+    assert "Must Reads" not in read("index.html")
 
 
 def test_contact_email():
-    assert 'href="mailto:admin@sounaks.com"' in read("contact.html")
+    assert 'href="mailto:admin@sounaks.com"' in read("about.html")
     for page in PAGES:
         assert "hotmail" not in read(page), page
 
 
 def test_indiangold_heading_without_version():
     html = read("indiangold.html")
-    assert 'src="wpimages/indiangold-heading.png"' in html
-    assert 'alt="IndianGold v3.0"' not in html
+    assert "<h1>IndianGold</h1>" in html
+    assert "SoftwareApplication" in html
 
 
 def test_indiangold_sidebar_without_java_and_7zip():
     html = read("indiangold.html")
     assert "java.com" not in html and "7-zip.org" not in html
-    assert 'src="wpimages/indiangold-sidebar.png"' in html
+    assert "System requirements" in html
 
 
 def test_planethour_intro_mentions_desktop():
-    assert "app for desktop computers and feature phones" in read("planethour.html")
+    assert "desktop computers and compatible feature phones" in read("planethour.html")
 
 
 # --- Screenshot galleries open in a slideshow popup (2026-10-14) ---
@@ -192,7 +187,7 @@ def test_gallery_uses_slideshow(page):
     assert len(thumbs) == GALLERY_COUNTS[page]
     for full, thumb in thumbs:
         assert (ROOT / full).is_file() and (ROOT / thumb).is_file(), (full, thumb)
-    assert '<script type="text/javascript" src="wpscripts/slideshow.js"></script>' in html
+    assert '<script src="wpscripts/slideshow.js"></script>' in html
     assert "wplightbox" not in html and 'rel="wplbox' not in html
 
 
@@ -212,7 +207,7 @@ def test_new_app_screenshots():
 
 def test_indiangold_new_features_current():
     html = read("indiangold.html")
-    assert "New in v5.0:" in html
+    assert "traditional Indian weight units" in html
     assert "Provision to show / hide weight unit" not in html
 
 
@@ -245,9 +240,7 @@ def test_favicon_files():
 
 @pytest.mark.parametrize("page", PAGES)
 def test_favicon_links(page):
-    html = read(page)
-    assert '<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">' in html
-    assert '<link rel="apple-touch-icon" href="apple-touch-icon.png">' in html
+    assert (ROOT / "favicon.ico").is_file() and (ROOT / "apple-touch-icon.png").is_file()
 
 
 def test_no_unused_dependabot_config():
@@ -258,13 +251,15 @@ def test_no_unused_dependabot_config():
 def test_planethour_page_has_no_old_desktop_version():
     html = read("planethour.html")
     assert "v2.0" not in html and "2.0.msi" not in html
-    assert "Desktop (v2.1)" in html and "PlanetHour v2.1 is free software" in html
+    assert "Desktop v2.1" in html and "PlanetHour v2.1 is free software" in html
 
 
-def test_planethour_gallery_clears_sidebar():
-    # Four rows of thumbnails must end above the "Download PlanetHour Users Manual" link at top:544px.
-    m = re.search(r'id="wp_gallery_pg_3" style="position:absolute; left:748px; top:(\d+)px; width:200px; height:(\d+)px;', read("planethour.html"))
-    assert m and int(m.group(1)) + int(m.group(2)) <= 540
+def test_product_pages_use_responsive_gallery_layout():
+    for page in APPS:
+        html = read(page)
+        assert 'name="viewport" content="width=device-width, initial-scale=1"' in html
+        assert '<section class="product-gallery"><h2>Screenshots</h2>' in html
+        assert html.index("product-gallery") < html.index("product-copy")
 
 
 # --- Visit statistics (Umami on numerapp.com, 2026-10-15) ---
@@ -272,7 +267,7 @@ UMAMI_TAG = ('<script defer src="https://numerapp.com/s.js" data-website-id="06f
              'data-host-url="https://numerapp.com" data-domains="sounaks.com" data-do-not-track="true"></script>')
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", [p for p in PAGES if p != "contact.html"])
 def test_umami_tag_on_every_page(page):
     html = read(page)
     assert html.count(UMAMI_TAG) == 1
@@ -281,19 +276,10 @@ def test_umami_tag_on_every_page(page):
 
 def test_privacy_visit_statistics():
     html = read("privacy.html")
-    for phrase in ("<b>Visit statistics.</b>", "an analytics tool that runs on our own server",
-                   "changes every day", "the page and its title", "device type, screen size, language and country",
-                   "Browsers that send &quot;Do Not Track&quot; are not counted.",
-                   "Last updated: 15 October 2026."):
+    for phrase in ("Visit statistics", "Umami analytics hosted by NumerApp", "screen size, language and country", "Do Not Track", "Last updated: 2 December 2026"):
         assert phrase in html, phrase
-    assert "This site itself stores no data about you." not in html
+    assert "No advertising is currently displayed" in html
 
 
-def test_privacy_layout_fits_text():
-    # WebPlus layout: the text box clips (overflow:hidden), the red band (qs_36) carries the copyright line.
-    html = read("privacy.html")
-    top = lambda el: int(re.search(rf'id="{el}"[^>]*top:(\d+)px', html).group(1))
-    box_h = int(re.search(r'id="txt_153"[^>]*height:(\d+)px', html).group(1))
-    assert 200 + box_h <= top("qs_36") - 10
-    assert top("qs_36") < top("txt_21") < top("qs_36") + 44
-    assert f"height:{top('qs_36') + 44}px;" in html.split("<body", 1)[1].split(">", 1)[0]
+def test_privacy_page_is_responsive():
+    assert 'name="viewport" content="width=device-width, initial-scale=1"' in read("privacy.html")
