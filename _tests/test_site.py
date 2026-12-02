@@ -45,6 +45,13 @@ def test_footer_year_and_privacy_link(page):
     assert 'href="privacy.html"' in html
 
 
+@pytest.mark.parametrize("page", CONTENT_PAGES)
+def test_shared_header_uses_original_graphic_logo(page):
+    html = read(page)
+    assert 'class="brand"' in html
+    assert 'src="wpimages/wpf9bda742_06.png" alt="Sounak Software"' in html
+
+
 @pytest.mark.parametrize("page", ["index.html", "products.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html"])
 def test_footer_has_visible_policy_links(page):
     html = read(page)
