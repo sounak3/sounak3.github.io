@@ -2,9 +2,10 @@
 * { box-sizing: border-box; }
 body { margin:0; color:var(--ink); background:#ffe5e0; font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
 .shell { width:min(1120px, calc(100% - 40px)); margin:0 auto; }
-.site-header { background:#8d0000 url('wpimages/wpf9bda742_06.png') center top / auto 60px repeat-x; border-bottom:0; }
+.site-header { background:#8d0000; border-bottom:0; }
 .header-inner { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:18px 0; }
-.brand { color:#fbf5eb; font:700 1.3rem Georgia,serif; text-decoration:none; white-space:nowrap; }
+.brand { display:block; width:270px; height:60px; overflow:hidden; color:#fbf5eb; font:700 1.3rem Georgia,serif; text-decoration:none; white-space:nowrap; }
+.brand img { display:block; width:960px; max-width:none; height:60px; }
 nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 18px; }
 nav a, .text-link, .site-footer a { color:var(--accent); font-weight:600; }
 nav a { text-decoration:none; }
