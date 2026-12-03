@@ -52,7 +52,7 @@ def test_shared_header_uses_original_graphic_logo(page):
     assert 'src="wpimages/wpf9bda742_06.png" alt="Sounak Software"' in html
 
 
-@pytest.mark.parametrize("page", ["index.html", "products.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html"])
+@pytest.mark.parametrize("page", ["index.html", "indiangold.html", "planethour.html", "deskstop.html", "privacy.html"])
 def test_footer_has_visible_policy_links(page):
     html = read(page)
     for link in ("about.html", "terms.html", "disclaimer.html"):
@@ -141,21 +141,40 @@ def test_planethour_keeps_phone_downloads():
 
 
 def test_os_icon_images_exist():
-    assert (ROOT / "wpimages" / "clock.png").is_file()
+    for name in ("os-github.png", "os-windows.png", "os-linux.png", "os-macos.png"):
+        assert (ROOT / "wpimages" / name).is_file()
+
+
+@pytest.mark.parametrize("page", ("planethour.html", "indiangold.html", "deskstop.html"))
+def test_platform_downloads_have_labels_and_git_zip(page):
+    html = read(page)
+    for label in ("Git zip", "Windows", "Ubuntu", "MacOS"):
+        assert f"<span>{label}</span>" in html
+    assert "/archive/refs/heads/" in html
 
 
 # --- Content updates (2026-10-14) ---
 def test_index_shows_latest_versions():
-    html = read("products.html")
+    html = read("index.html") + read("planethour.html") + read("indiangold.html") + read("deskstop.html")
     for current in ("PlanetHour", "DeskStop", "IndianGold"):
         assert current in html
     for old in ("PlanetHour v1.0", "PlanetHour v2.0", "DeskStop v1.0", "IndianGold v3.0"):
         assert old not in html
 
 
-def test_index_links_products_page():
-    assert 'href="products.html"' in read("index.html")
+def test_index_has_product_menu():
+    html = read("index.html")
+    assert 'class="products-menu"' in html
+    for product in ("planethour.html", "indiangold.html", "deskstop.html"):
+        assert f'href="{product}"' in html
+    assert "products.html" not in html
     assert "Must Reads" not in read("index.html")
+
+
+def test_products_page_is_removed_from_published_site():
+    assert not (ROOT / "products.html").exists()
+    for page in PAGES:
+        assert "products.html" not in read(page)
 
 
 def test_contact_email():
