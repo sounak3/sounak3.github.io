@@ -171,6 +171,20 @@ def test_index_has_product_menu():
     assert "Must Reads" not in read("index.html")
 
 
+def test_products_menu_floats_and_matches_navigation_states():
+    css = read("site.css")
+    assert ".site-header nav .products-menu { position:relative; display:block; flex:0 0 120px; width:120px; height:30px; }" in css
+    assert ".products-dropdown { position:absolute;" in css
+    assert "background-position:0 -60px; color:#fff" in css
+    assert "background-position:0 -30px; color:#333" in css
+
+
+def test_download_labels_are_vertical_and_theme_colored():
+    css = read("site.css")
+    assert "flex-direction:column" in css
+    assert ".os-btn span { display:block; width:100%; color:inherit;" in css
+
+
 def test_products_page_is_removed_from_published_site():
     assert not (ROOT / "products.html").exists()
     for page in PAGES:

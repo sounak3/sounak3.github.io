@@ -36,9 +36,9 @@ h2 { margin-top:0; font-size:1.45rem; }
 .platform-downloads { max-width:800px; margin-top:30px; padding:22px 0 8px; border-top:1px solid var(--line); }
 .platform-downloads h2 { margin-bottom:8px; }
 .os-icons { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:14px 0 8px; }
-.os-btn { display:flex; min-width:68px; min-height:78px; padding:6px 8px; flex-direction:column; align-items:center; justify-content:center; gap:5px; border-radius:8px; color:var(--accent); font-size:.78rem; font-weight:700; text-align:center; text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.os-btn, .os-btn:visited { display:flex; min-width:68px; min-height:78px; padding:6px 8px; flex-direction:column; align-items:center; justify-content:center; gap:5px; border-radius:8px; color:var(--accent); font-size:.78rem; font-weight:700; text-align:center; text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
 .os-btn img { display:block; max-width:42px; max-height:41px; border:0; }
-.os-btn span { display:block; }
+.os-btn span { display:block; width:100%; color:inherit; line-height:1.2; }
 .os-btn:hover, .os-btn:focus { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.35); color:var(--accent); transform:translateY(-2px) scale(1.05); outline:none; }
 .os-btn:active { transform:translateY(0) scale(1.02); box-shadow:0 1px 3px rgba(0,0,0,.35); }
 .support-section { max-width:800px; margin-top:42px; padding-top:28px; border-top:1px solid var(--line); }
@@ -48,12 +48,16 @@ h2 { margin-top:0; font-size:1.45rem; }
 .paypal-support > img { max-width:190px; height:auto; }
 .paypal-support span { color:var(--muted); font:13px/18px Arial,sans-serif; }
 .paypal-support span img { height:14px; vertical-align:middle; }
-.site-header nav .products-menu { position:relative; }
-.site-header nav .products-menu > summary { display:block; min-width:120px; height:30px; padding:7px 4px 0; list-style:none; background:url('wpimages/wpc7d047f8_06.png') 0 0 / 120px 120px no-repeat; color:#333; font:12px/15px Arial,sans-serif; text-align:center; cursor:pointer; }
+.site-header nav { align-items:flex-start; }
+.site-header nav .products-menu { position:relative; display:block; flex:0 0 120px; width:120px; height:30px; }
+.site-header nav .products-menu[open] { height:30px; }
+.site-header nav .products-menu > summary { display:block; min-width:120px; height:30px; padding:7px 4px 0; box-sizing:border-box; list-style:none; background:url('wpimages/wpc7d047f8_06.png') 0 0 / 120px 120px no-repeat; color:#333; font:12px/15px Arial,sans-serif; text-align:center; cursor:pointer; }
 .site-header nav .products-menu > summary::-webkit-details-marker { display:none; }
 .site-header nav .products-menu > summary::marker { content:""; }
-.site-header nav .products-menu[open] > summary, .site-header nav .products-menu > summary:hover, .site-header nav .products-menu > summary:focus { background-position:0 -30px; color:#333; outline:none; }
-.products-dropdown { position:absolute; top:30px; left:0; z-index:20; min-width:150px; padding:5px; background:#8d0000; box-shadow:0 4px 10px rgba(0,0,0,.3); }
+.site-header nav .products-menu > summary:hover, .site-header nav .products-menu > summary:focus { background-position:0 -60px; color:#fff; outline:none; }
+.site-header nav .products-menu[open] > summary, .site-header nav .products-menu > summary[aria-current="page"] { background-position:0 -30px; color:#333; }
+.site-header nav .products-menu[open] > summary:hover, .site-header nav .products-menu[open] > summary:focus { background-position:0 -60px; color:#fff; }
+.products-dropdown { position:absolute; top:30px; left:0; z-index:100; min-width:150px; padding:5px; background:#8d0000; box-shadow:0 4px 10px rgba(0,0,0,.3); }
 .site-header nav .products-dropdown a { display:block; min-width:0; height:auto; padding:8px 12px; background:none; color:#fff; font:13px/18px Arial,sans-serif; text-align:left; white-space:nowrap; }
 .site-header nav .products-dropdown a:hover, .site-header nav .products-dropdown a:focus { background:#fff; color:#8d0000; text-decoration:none; }
 .product-copy p, .product-copy li, .downloads p { color:var(--muted); }
